@@ -5,25 +5,10 @@
 }
 
 :root {
-  /* 무지개: 빨주노초파남보 */
-  --c-red: #ff4d4d;
-  --c-orange: #ff9a3d;
-  --c-yellow: #ffde59;
-  --c-green: #4cd964;
-  --c-blue: #3d9bff;
-  --c-indigo: #5b5bef;
-  --c-violet: #b05bff;
-  --rainbow: linear-gradient(
-    120deg,
-    var(--c-red),
-    var(--c-orange),
-    var(--c-yellow),
-    var(--c-green),
-    var(--c-blue),
-    var(--c-indigo),
-    var(--c-violet)
-  );
-  --ink: #201b2e;
+  --gold: #f5d78e;
+  --gold-deep: #c9a24b;
+  --ink: #1a1830;
+  --ink-2: #2a2748;
 }
 
 html,
@@ -35,16 +20,7 @@ body {
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
     "Malgun Gothic", sans-serif;
   color: #fff;
-  background: linear-gradient(
-    135deg,
-    #2a1a3a,
-    #1a2340,
-    #14322f,
-    #2f2f16,
-    #3a2216
-  );
-  background-size: 300% 300%;
-  animation: bgshift 18s ease infinite;
+  background: radial-gradient(circle at 50% 0%, #38335e 0%, var(--ink) 55%, #0d0b1c 100%);
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -64,17 +40,15 @@ body {
   font-weight: 800;
   letter-spacing: -0.02em;
   margin-bottom: 6px;
-  background: var(--rainbow);
-  background-size: 200% auto;
+  background: linear-gradient(120deg, #fff, var(--gold));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: shimmer 6s linear infinite;
 }
 
 .date {
   font-size: 14px;
-  color: #cfc7e6;
+  color: #b6b1d8;
   margin-bottom: 34px;
 }
 
@@ -109,47 +83,39 @@ body {
   align-items: center;
   justify-content: center;
   padding: 28px;
-  /* 무지개 테두리: 그라디언트 보더 기법 */
-  background:
-    linear-gradient(160deg, #241d33, #171022) padding-box,
-    var(--rainbow) border-box;
-  border: 3px solid transparent;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5),
-    0 0 34px rgba(160, 90, 255, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.face-front {
+  background: linear-gradient(160deg, var(--ink-2), #14122b);
+  border: 1px solid rgba(245, 215, 142, 0.35);
 }
 
 .face-front .emblem {
   font-size: 76px;
-  filter: drop-shadow(0 0 20px rgba(255, 154, 61, 0.55));
+  filter: drop-shadow(0 0 18px rgba(245, 215, 142, 0.55));
   animation: floaty 3.5s ease-in-out infinite;
 }
 
 .face-front .hint {
   margin-top: 20px;
   font-size: 15px;
+  color: var(--gold);
   letter-spacing: 0.04em;
-  background: var(--rainbow);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 6s linear infinite;
 }
 
 .face-back {
   transform: rotateY(180deg);
+  background: linear-gradient(160deg, #26224a, #15122c);
+  border: 1px solid rgba(245, 215, 142, 0.5);
   gap: 14px;
 }
 
 .grade {
   font-size: 44px;
   font-weight: 800;
-  background: var(--rainbow);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 5s linear infinite;
+  color: var(--gold);
+  text-shadow: 0 0 20px rgba(245, 215, 142, 0.4);
 }
 
 .fortune-text {
@@ -160,17 +126,15 @@ body {
 }
 
 .divider {
-  width: 120px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--rainbow);
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
   margin: 4px 0;
-  opacity: 0.9;
 }
 
 .lucky {
   font-size: 14px;
-  color: #cfc7e6;
+  color: #c8c3e6;
 }
 
 .lucky b {
@@ -182,12 +146,8 @@ body {
 
 .benefactor {
   letter-spacing: 0.12em;
-  background: var(--rainbow);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 5s linear infinite;
+  color: var(--gold);
+  text-shadow: 0 0 14px rgba(245, 215, 142, 0.35);
 }
 
 .lucky-color-dot {
@@ -207,18 +167,16 @@ body {
   padding: 15px 40px;
   font-size: 16px;
   font-weight: 700;
-  color: #fff;
-  background: var(--rainbow);
-  background-size: 200% auto;
+  color: var(--ink);
+  background: linear-gradient(120deg, var(--gold), var(--gold-deep));
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(160, 90, 255, 0.4);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-position 0.4s ease;
-  animation: shimmer 6s linear infinite;
+  box-shadow: 0 10px 26px rgba(201, 162, 75, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 14px 34px rgba(61, 155, 255, 0.55);
+  box-shadow: 0 14px 32px rgba(201, 162, 75, 0.55);
 }
 
 .btn:active {
@@ -232,23 +190,5 @@ body {
   }
   50% {
     transform: translateY(-10px);
-  }
-}
-
-@keyframes shimmer {
-  to {
-    background-position: 200% center;
-  }
-}
-
-@keyframes bgshift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
   }
 }
