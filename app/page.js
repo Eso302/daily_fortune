@@ -88,7 +88,7 @@ export default function Home() {
       <div className="card-wrap">
         <div className={`card ${flipped ? "flipped" : ""}`} onClick={draw}>
           <div className="face face-front">
-            <div className="emblem">🔮</div>
+            <div className="emblem">🌈</div>
             <div className="hint">카드를 눌러보세요</div>
           </div>
           <div className="face face-back">
