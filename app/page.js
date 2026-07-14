@@ -1,0 +1,129 @@
+"use client";
+
+import { useState } from "react";
+import "./globals.css";
+
+const FORTUNES = [
+  { grade: "대길", text: "오늘 내린 작은 결정이 뜻밖의 문을 엽니다. 망설이지 말고 첫발을 내딛으세요." },
+  { grade: "길", text: "미뤄뒀던 연락 하나가 좋은 소식으로 돌아옵니다. 먼저 손을 내밀어 보세요." },
+  { grade: "중길", text: "서두르지 않아도 흐름이 당신 편입니다. 오늘은 속도보다 방향이 중요합니다." },
+  { grade: "소길", text: "익숙한 길에서 새로운 아름다움을 발견하는 하루. 주변을 천천히 둘러보세요." },
+  { grade: "길", text: "노력한 만큼 정확히 돌아옵니다. 오늘의 성실함이 내일의 신뢰가 됩니다." },
+  { grade: "대길", text: "직감을 믿어도 좋은 날. 마음이 향하는 쪽에 답이 있습니다." },
+  { grade: "중길", text: "작은 오해는 대화로 스르르 풀립니다. 먼저 웃어 보이면 하루가 부드러워집니다." },
+  { grade: "소길", text: "쉼표가 필요한 하루. 잠깐 멈추는 것도 앞으로 나아가는 방법입니다." },
+];
+
+const LUCKY_ITEMS = [
+  "따뜻한 차 한 잔",
+  "손글씨 메모",
+  "오래된 플레이리스트",
+  "산책하기 좋은 신발",
+  "작은 화분",
+  "파란색 펜",
+  "향초",
+  "좋아하는 책 한 권",
+];
+
+const LUCKY_COLORS = [
+  { name: "골드", hex: "#f5d78e" },
+  { name: "딥블루", hex: "#3a6ea5" },
+  { name: "포레스트그린", hex: "#4b8b6f" },
+  { name: "코랄", hex: "#f08a76" },
+  { name: "라벤더", hex: "#a99bd4" },
+  { name: "테라코타", hex: "#c97b5a" },
+];
+
+// 귀인의 초성 — 오늘 당신을 도와줄 사람 이름의 첫 자음
+const CHOSEONG = ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"];
+
+function pickChoseong() {
+  return `${pick(CHOSEONG)} ${pick(CHOSEONG)}`;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+export default function Home() {
+  const [flipped, setFlipped] = useState(false);
+  const [result, setResult] = useState(null);
+
+  const today = new Date().toLocaleDateString("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+  });
+
+  const draw = () => {
+    if (flipped) {
+      // 다시 뽑기: 먼저 카드를 닫고, 새 운세로 다시 연다
+      setFlipped(false);
+      setTimeout(() => {
+        setResult({
+          fortune: pick(FORTUNES),
+          item: pick(LUCKY_ITEMS),
+          color: pick(LUCKY_COLORS),
+          benefactor: pickChoseong(),
+        });
+        setFlipped(true);
+      }, 500);
+      return;
+    }
+    setResult({
+      fortune: pick(FORTUNES),
+      item: pick(LUCKY_ITEMS),
+      color: pick(LUCKY_COLORS),
+      benefactor: pickChoseong(),
+    });
+    setFlipped(true);
+  };
+
+  return (
+    <main className="stage">
+      <h1 className="title">오늘의 운세</h1>
+      <p className="date">{today}</p>
+
+      <div className="card-wrap">
+        <div className={`card ${flipped ? "flipped" : ""}`} onClick={draw}>
+          <div className="face face-front">
+            <div className="emblem">🔮</div>
+            <div className="hint">카드를 눌러보세요</div>
+          </div>
+          <div className="face face-back">
+            {result && (
+              <>
+                <div className="grade">{result.fortune.grade}</div>
+                <p className="fortune-text">{result.fortune.text}</p>
+                <div className="divider" />
+                <div className="lucky">
+                  행운의 아이템
+                  <b>{result.item}</b>
+                </div>
+                <div className="lucky">
+                  행운의 색
+                  <b>
+                    {result.color.name}
+                    <span
+                      className="lucky-color-dot"
+                      style={{ background: result.color.hex }}
+                    />
+                  </b>
+                </div>
+                <div className="lucky">
+                  귀인의 초성
+                  <b className="benefactor">{result.benefactor}</b>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <button className="btn" onClick={draw}>
+        {flipped ? "다시 뽑기" : "운세 뽑기"}
+      </button>
+    </main>
+  );
+}
