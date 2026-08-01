@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import "./globals.css";
 import { saveFortune, countFortunes } from "../lib/supabase";
+import Stamp from "./Stamp";
 
 // AI가 보낸 "[작품 · 배역 — 캐스팅이유]" 를 조각낸다
 function splitRole(raw) {
@@ -12,24 +13,81 @@ function splitRole(raw) {
   return { work: work || raw, role: role || "", note };
 }
 
-// 본문에서 '무대 —' / '소품 —' 을 떼어낸다
+// 본문에서 '무대 —' / '소품 —' / 'EN —' 을 떼어낸다
 function splitBody(text) {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const body = [];
   let set = "";
   let prop = "";
+  let en = "";
   for (const line of lines) {
     if (line.startsWith("무대")) set = line.replace(/^무대\s*[—-]\s*/, "");
     else if (line.startsWith("소품")) prop = line.replace(/^소품\s*[—-]\s*/, "");
+    else if (/^EN\b/i.test(line)) en = line.replace(/^EN\s*[—-]\s*/i, "");
     else body.push(line);
   }
-  return { body, set, prop };
+  return { body, set, prop, en };
+}
+
+// 01 AUG 2026
+function enDate(d = new Date()) {
+  const M = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  return `${String(d.getDate()).padStart(2, "0")} ${M[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+// 사진 아래 회색 한 줄(영문 날짜 · 공연명 · 배역명)을 붙여 내려받는다
+async function savePhoto({ image, en, work, role }) {
+  const img = new Image();
+  await new Promise((ok, no) => {
+    img.onload = ok;
+    img.onerror = no;
+    img.src = image;
+  });
+  try {
+    await document.fonts.ready;
+  } catch {}
+
+  const W = Math.min(img.naturalWidth || 1000, 1200);
+  const H = Math.round((img.naturalHeight / img.naturalWidth) * W);
+  const size = Math.round(W * 0.021);
+
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H; // 사진 그대로. 띠를 덧대지 않는다.
+  const g = cv.getContext("2d");
+  g.drawImage(img, 0, 0, W, H);
+
+  // 아래쪽에 옅은 그늘 — 사진이 밝아도 글씨가 읽히게
+  const scrim = g.createLinearGradient(0, H - Math.round(H * 0.18), 0, H);
+  scrim.addColorStop(0, "rgba(10,10,12,0)");
+  scrim.addColorStop(1, "rgba(10,10,12,0.62)");
+  g.fillStyle = scrim;
+  g.fillRect(0, H - Math.round(H * 0.18), W, Math.round(H * 0.18));
+
+  // "01 AUG 2026 · FIDDLER ON THE ROOF · YENTE"
+  const caption = [enDate(), en || [work, role].filter(Boolean).join(" · ")]
+    .filter(Boolean)
+    .join("  ·  ")
+    .toUpperCase();
+
+  g.fillStyle = "rgba(242,237,227,0.78)";
+  g.font = `${size}px "DM Mono", monospace`;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  g.letterSpacing = `${Math.round(size * 0.16)}px`;
+  g.fillText(caption, W / 2, H - Math.round(W * 0.028), W * 0.9);
+
+  const slug = (role || work || "role").replace(/[\s·/\\:*?"<>|]/g, "");
+  const a = document.createElement("a");
+  a.download = `수호배역_${slug}_${enDate().replace(/\s/g, "")}.png`;
+  a.href = cv.toDataURL("image/png");
+  a.click();
 }
 
 // 캐스팅 이름판 — 사진 자리 + 이름판 + 운세 캡션
-function CastingFace({ result, today, name }) {
+function CastingFace({ result, today, name, seen, onToggleSeen, onSave }) {
   const { work, role, note } = splitRole(result.fortune.grade);
-  const { body, set, prop } = splitBody(result.fortune.text);
+  const { body, set, prop, en } = splitBody(result.fortune.text);
 
   return (
     <div className="board">
@@ -39,11 +97,32 @@ function CastingFace({ result, today, name }) {
       </div>
 
       {/* 사진 자리 — 그 배역의 무대를 한 장 생성해서 넣는다 */}
-      <div className="board-photo">
+      <div className={`board-photo ${result.imaging ? "shooting" : ""}`}>
         {result.image ? (
           <img src={result.image} alt={`${work} ${role} 무대`} />
+        ) : result.imaging ? (
+          <>
+            <span className="sweep" />
+            <span className="shoot-label">촬영 중</span>
+          </>
         ) : (
-          <span>{result.imaging ? "촬영 중" : "촬영 예정"}</span>
+          <span className="shoot-label">촬영 예정</span>
+        )}
+
+        {seen && (
+          <span className="stamp">
+            <Stamp />
+          </span>
+        )}
+
+        {/* 캡션은 사진 안에. 아래쪽에 옅은 그늘을 깔아 글씨가 읽히게 한다 */}
+        {result.image && (
+          <span className="photo-caption">
+            {[enDate(), en || [work, role].filter(Boolean).join(" · ")]
+              .filter(Boolean)
+              .join("  ·  ")
+              .toUpperCase()}
+          </span>
         )}
       </div>
 
@@ -78,6 +157,30 @@ function CastingFace({ result, today, name }) {
         </dl>
       )}
 
+      <div className="board-acts">
+        <button
+          type="button"
+          className={`act ${seen ? "act-on" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSeen(work);
+          }}
+        >
+          {seen ? "관람 완료 ✓" : "이 공연 봤어요"}
+        </button>
+        <button
+          type="button"
+          className="act"
+          disabled={!result.image}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSave({ image: result.image, en, work, role });
+          }}
+        >
+          사진 저장
+        </button>
+      </div>
+
       <div className="board-foot">
         <span>{(name || "").trim() || "익명"}</span>
         <span>AI CAST</span>
@@ -95,6 +198,27 @@ export default function Home() {
   const [birth, setBirth] = useState(""); // 생년월일 (선택) — DB에 저장하지 않음
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(null);
+  const [seenWorks, setSeenWorks] = useState([]); // 관람 완료한 작품 — 이 기기에만 저장
+
+  // 관람 기록은 서버에 안 보낸다. 이 브라우저에만 남는다.
+  useEffect(() => {
+    try {
+      setSeenWorks(JSON.parse(localStorage.getItem("seenWorks") || "[]"));
+    } catch {}
+  }, []);
+
+  function toggleSeen(work) {
+    if (!work) return;
+    setSeenWorks((prev) => {
+      const next = prev.includes(work)
+        ? prev.filter((w) => w !== work)
+        : [...prev, work];
+      try {
+        localStorage.setItem("seenWorks", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
 
   const today = new Date().toLocaleDateString("ko-KR", {
     year: "numeric",
@@ -206,7 +330,16 @@ export default function Home() {
             <div className="hint">눌러서 오늘의 배역을 받으세요</div>
           </div>
           <div className="face face-back">
-            {result && <CastingFace result={result} today={today} name={name} />}
+            {result && (
+              <CastingFace
+                result={result}
+                today={today}
+                name={name}
+                seen={seenWorks.includes(splitRole(result.fortune.grade).work)}
+                onToggleSeen={toggleSeen}
+                onSave={savePhoto}
+              />
+            )}
           </div>
         </div>
       </div>
