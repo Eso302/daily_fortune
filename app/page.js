@@ -8,11 +8,9 @@ const FORTUNES = [
   { grade: "대길", text: "오늘 내린 작은 결정이 뜻밖의 문을 엽니다. 망설이지 말고 첫발을 내딛으세요." },
   { grade: "길", text: "미뤄뒀던 연락 하나가 좋은 소식으로 돌아옵니다. 먼저 손을 내밀어 보세요." },
   { grade: "중길", text: "서두르지 않아도 흐름이 당신 편입니다. 오늘은 속도보다 방향이 중요합니다." },
-  { grade: "소길", text: "익숙한 길에서 새로운 아름다움을 발견하는 하루. 주변을 천천히 둘러보세요." },
   { grade: "길", text: "노력한 만큼 정확히 돌아옵니다. 오늘의 성실함이 내일의 신뢰가 됩니다." },
   { grade: "대길", text: "직감을 믿어도 좋은 날. 마음이 향하는 쪽에 답이 있습니다." },
   { grade: "중길", text: "작은 오해는 대화로 스르르 풀립니다. 먼저 웃어 보이면 하루가 부드러워집니다." },
-  { grade: "소길", text: "쉼표가 필요한 하루. 잠깐 멈추는 것도 앞으로 나아가는 방법입니다." },
 ];
 
 const LUCKY_ITEMS = [
@@ -252,7 +250,7 @@ export default function Home() {
 
   return (
     <main className="stage">
-      <h1 className="title">오늘의 운세</h1>
+      <h1 className="title">오늘의 수호배역</h1>
       <p className="date">{today}</p>
 
       <div className="input-row">
@@ -277,7 +275,7 @@ export default function Home() {
         <div className={`card ${flipped ? "flipped" : ""}`} onClick={draw}>
           <div className="face face-front">
             <span className="dot dot-lg" />
-            <div className="front-mark">오늘의 캐스팅</div>
+            <div className="front-mark">오늘의 수호배역</div>
             <div className="hint">눌러서 오늘의 배역을 받으세요</div>
           </div>
           <div className="face face-back">

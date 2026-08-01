@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "오늘의 티켓",
+  title: "오늘의 수호배역",
   description:
-    "커튼을 열면 오늘 당신이 맡은 배역이 나옵니다. 뮤지컬·연극·오페라·발레 100개의 배역 중 하루에 한 장.",
+    "오늘 당신을 지켜줄 배역 하나. 뮤지컬·연극·오페라·발레에서 골라, 그 인물의 목소리로 오늘을 일러줍니다.",
 };
 
 export default function RootLayout({ children }) {
