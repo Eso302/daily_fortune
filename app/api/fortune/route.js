@@ -28,6 +28,11 @@ const SYSTEM_PROMPT = `너는 공연 배역의 목소리로 오늘의 운세를 
 - '무대'는 조명·재질·구조가 보이게. 장소 이름만 대지 말 것. 한 문장.
 - '소품'도 한 문장.
 - 매번 다른 배역을 고를 것. 유명한 주역만 고르지 말고 조역도 쓸 것.
+- 생년월일이 주어지면, 그 사람에게 배역을 '캐스팅'한다는 태도로 고를 것.
+  계절·숫자의 결을 인물의 기질과 겹쳐 보되, 점술처럼 계산하지 말고
+  연출가가 배우를 보는 눈으로 정할 것.
+  그때는 첫 줄 대괄호 안에 캐스팅 이유를 반 문장만 덧붙인다.
+  예: [십이야 · 페스테 — 겨울에 태어난 광대]
 - 설명이나 인사말 없이 위 형식만 출력.`;
 
 export async function POST(request) {
@@ -40,8 +45,14 @@ export async function POST(request) {
     );
   }
 
-  const { name } = await request.json().catch(() => ({}));
+  const { name, birth } = await request.json().catch(() => ({}));
   const who = (name || "").trim() || "익명";
+  const born = (birth || "").trim();
+
+  // 생년월일은 AI에 넘겨 배역을 고르는 데만 쓰고 버린다. DB에 저장하지 않는다.
+  const ask = born
+    ? `${who}(생년월일 ${born})에게 오늘의 배역을 캐스팅하고 운세를 써 줘.`
+    : `${who}의 오늘 운세를 써 줘.`;
 
   const res = await fetch(OPENROUTER_URL, {
     method: "POST",
@@ -53,7 +64,7 @@ export async function POST(request) {
       model: MODEL,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: `${who}의 오늘 운세를 써 줘.` },
+        { role: "user", content: ask },
       ],
     }),
   });

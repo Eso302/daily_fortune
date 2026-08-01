@@ -46,12 +46,100 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+// AI가 보낸 "[작품 · 배역 — 캐스팅이유]" 를 조각낸다
+function splitRole(raw) {
+  const [head, ...noteParts] = raw.split("—");
+  const note = noteParts.join("—").trim();
+  const [work, role] = head.split("·").map((s) => s.trim());
+  return { work: work || raw, role: role || "", note };
+}
+
+// 본문에서 '무대 —' / '소품 —' 을 떼어낸다
+function splitBody(text) {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+  const body = [];
+  let set = "";
+  let prop = "";
+  for (const line of lines) {
+    if (line.startsWith("무대")) set = line.replace(/^무대\s*[—-]\s*/, "");
+    else if (line.startsWith("소품")) prop = line.replace(/^소품\s*[—-]\s*/, "");
+    else body.push(line);
+  }
+  return { body, set, prop };
+}
+
+// 캐스팅 이름판 — 사진 자리 + 이름판 + 운세 캡션
+function TicketFace({ result, today, name }) {
+  const ai = result.ai;
+  const { work, role, note } = ai
+    ? splitRole(result.fortune.grade)
+    : { work: result.fortune.grade, role: "", note: "" };
+  const { body, set, prop } = ai
+    ? splitBody(result.fortune.text)
+    : { body: [result.fortune.text], set: "", prop: "" };
+
+  return (
+    <div className="board">
+      <div className="board-head">
+        <span className="dot" />
+        <span>{today}</span>
+      </div>
+
+      {/* 사진 자리 — 그 배역의 무대를 한 장 생성해서 넣는다 */}
+      <div className="board-photo">
+        {result.image ? (
+          <img src={result.image} alt={`${work} ${role} 무대`} />
+        ) : (
+          <span>{result.imaging ? "촬영 중" : "촬영 예정"}</span>
+        )}
+      </div>
+
+      {/* 이름판 */}
+      <div className="plate">
+        {work && <div className="plate-work">{work}</div>}
+        <div className="plate-role">{role || work}</div>
+        {note && <div className="plate-note">{note}</div>}
+      </div>
+
+      {/* 운세는 캡션 — 사진과 이름판이 주인공 */}
+      <div className="caption">
+        {body.map((line, i) => (
+          <p key={i}>{line}</p>
+        ))}
+      </div>
+
+      {(set || prop || !ai) && (
+        <dl className="fields">
+          {set && (
+            <>
+              <dt>무대</dt>
+              <dd>{set}</dd>
+            </>
+          )}
+          {(prop || !ai) && (
+            <>
+              <dt>소품</dt>
+              <dd>{prop || result.item}</dd>
+            </>
+          )}
+        </dl>
+      )}
+
+      <div className="board-foot">
+        <span>{(name || "").trim() || "익명"}</span>
+        <span>{ai ? "AI CAST" : "DRAW"}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [flipped, setFlipped] = useState(false);
   const [result, setResult] = useState(null);
   const [count, setCount] = useState(null); // 지금까지 몇 명이 뽑았나
   const [dbError, setDbError] = useState(null);
   const [name, setName] = useState(""); // 뽑는 사람 이름 (비우면 익명)
+  const [birth, setBirth] = useState(""); // 생년월일 (선택) — DB에 저장하지 않음
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState(null);
 
@@ -121,7 +209,7 @@ export default function Home() {
       const res = await fetch("/api/fortune", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, birth }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -132,9 +220,29 @@ export default function Home() {
         fortune: { grade: m ? m[1] : "오늘의 배역", text: m ? m[2] : data.fortune },
         ai: true,
       };
-      setResult(r);
+      setResult({ ...r, imaging: true });
       setFlipped(true);
       record(r); // 오전과 잇기 — AI 운세도 Supabase에 쌓인다 (강의안 19쪽)
+
+      // 그 배역의 무대를 한 장 생성한다. 실패해도 운세는 그대로 남는다.
+      const { set } = splitBody(r.fortune.text);
+      const { work, role } = splitRole(r.fortune.grade);
+      if (set) {
+        fetch("/api/image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stage: set, role: `${role} (${work})` }),
+        })
+          .then((res) => res.json())
+          .then((d) =>
+            setResult((prev) =>
+              prev ? { ...prev, image: d.url || null, imaging: false } : prev
+            )
+          )
+          .catch(() =>
+            setResult((prev) => (prev ? { ...prev, imaging: false } : prev))
+          );
+      }
     } catch (e) {
       setAiError(e.message);
     } finally {
@@ -147,53 +255,33 @@ export default function Home() {
       <h1 className="title">오늘의 운세</h1>
       <p className="date">{today}</p>
 
-      <input
-        className="name-input"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="이름 (비워두면 익명)"
-        maxLength={20}
-      />
+      <div className="input-row">
+        <input
+          className="name-input"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="이름 (비워두면 익명)"
+          maxLength={20}
+        />
+        <input
+          className="name-input birth-input"
+          value={birth}
+          onChange={(e) => setBirth(e.target.value)}
+          placeholder="생년월일 (선택 · 예 1982-04-15)"
+          maxLength={12}
+        />
+      </div>
+      <p className="privacy-note">생년월일은 배역을 고르는 데만 쓰고 저장하지 않습니다</p>
 
       <div className="card-wrap">
         <div className={`card ${flipped ? "flipped" : ""}`} onClick={draw}>
           <div className="face face-front">
-            <div className="emblem">🔮</div>
-            <div className="hint">카드를 눌러보세요</div>
+            <span className="dot dot-lg" />
+            <div className="front-mark">오늘의 캐스팅</div>
+            <div className="hint">눌러서 오늘의 배역을 받으세요</div>
           </div>
           <div className="face face-back">
-            {result && (
-              <>
-                <div className={result.ai ? "role" : "grade"}>
-                  {result.fortune.grade}
-                </div>
-                <p className="fortune-text">{result.fortune.text}</p>
-                {!result.ai && (
-                  <>
-                    <div className="divider" />
-                    <div className="lucky">
-                      행운의 아이템
-                      <b>{result.item}</b>
-                    </div>
-                    <div className="lucky">
-                      행운의 색
-                      <b>
-                        {result.color.name}
-                        <span
-                          className="lucky-color-dot"
-                          style={{ background: result.color.hex }}
-                        />
-                      </b>
-                    </div>
-                    <div className="lucky">
-                      귀인의 초성
-                      <b className="benefactor">{result.benefactor}</b>
-                    </div>
-                  </>
-                )}
-                {result.ai && <div className="ai-badge">AI가 방금 만든 운세</div>}
-              </>
-            )}
+            {result && <TicketFace result={result} today={today} name={name} />}
           </div>
         </div>
       </div>

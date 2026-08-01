@@ -1,73 +1,129 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap');
+
+/* ─────────────────────────────────────────────
+   오늘의 캐스팅 — 확정 팔레트
+   로얄블루는 면적이 아니라 점으로. 화면당 세 곳만:
+   ① 표지 블루도트  ② 이름판 밑줄  ③ 보드 상단 도트
+   ───────────────────────────────────────────── */
+:root {
+  --ivory: #f2ede3;
+  --ivory-deep: #eae3d4;
+  --ink: #141416;
+  --blue: #2b4bc8;
+  --hairline: #cfc8b9;
+  --mute: #8f887a;
+
+  --display: "Gowun Batang", serif;
+  --body: "Noto Sans KR", sans-serif;
+  --mono: "DM Mono", monospace;
+}
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
-:root {
-  --gold: #f5d78e;
-  --gold-deep: #c9a24b;
-  --ink: #1a1830;
-  --ink-2: #2a2748;
-}
-
-html,
 body {
-  height: 100%;
-}
-
-body {
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
-    "Malgun Gothic", sans-serif;
-  color: #fff;
-  background: radial-gradient(circle at 50% 0%, #38335e 0%, var(--ink) 55%, #0d0b1c 100%);
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-x: hidden;
+  margin: 0;
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
 }
 
 .stage {
-  width: 100%;
-  max-width: 460px;
-  padding: 32px 24px 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 56px 20px 72px;
   text-align: center;
 }
 
+/* --- 머리 --- */
 .title {
+  margin: 0;
+  font-family: var(--display);
   font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  margin-bottom: 6px;
-  background: linear-gradient(120deg, #fff, var(--gold));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .date {
-  font-size: 14px;
-  color: #b6b1d8;
-  margin-bottom: 34px;
+  margin: 8px 0 26px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--mute);
 }
 
-/* --- Card --- */
+/* --- 블루도트 (악센트 ①③) --- */
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  flex: none;
+}
+
+.dot-lg {
+  width: 11px;
+  height: 11px;
+  margin-bottom: 22px;
+}
+
+/* --- 입력 --- */
+.input-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.name-input {
+  width: 200px;
+  padding: 10px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+}
+
+.birth-input {
+  width: 230px;
+}
+
+.name-input::placeholder {
+  color: var(--mute);
+}
+
+.name-input:focus {
+  border-color: var(--ink);
+}
+
+.privacy-note {
+  margin: 10px 0 26px;
+  font-size: 11px;
+  color: var(--mute);
+}
+
+/* --- 카드 (뒤집기) --- */
 .card-wrap {
-  perspective: 1400px;
-  margin: 0 auto 32px;
-  width: 280px;
-  height: 400px;
+  perspective: 1600px;
+  width: 100%;
+  max-width: 380px;
 }
 
 .card {
   position: relative;
   width: 100%;
-  height: 100%;
+  min-height: 520px;
   transform-style: preserve-3d;
-  transition: transform 0.9s cubic-bezier(0.18, 0.9, 0.28, 1);
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
   cursor: pointer;
 }
 
@@ -79,210 +135,222 @@ body {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
-  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--hairline);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
 }
 
 .face-front {
-  background: linear-gradient(160deg, var(--ink-2), #14122b);
-  border: 1px solid rgba(245, 215, 142, 0.35);
-}
-
-.face-front .emblem {
-  font-size: 76px;
-  filter: drop-shadow(0 0 18px rgba(245, 215, 142, 0.55));
-  animation: floaty 3.5s ease-in-out infinite;
-}
-
-.face-front .hint {
-  margin-top: 20px;
-  font-size: 15px;
-  color: var(--gold);
-  letter-spacing: 0.04em;
+  align-items: center;
+  justify-content: center;
 }
 
 .face-back {
   transform: rotateY(180deg);
-  background: linear-gradient(160deg, #26224a, #15122c);
-  border: 1px solid rgba(245, 215, 142, 0.5);
-  gap: 14px;
+  overflow-y: auto;
 }
 
-.grade {
-  font-size: 44px;
-  font-weight: 800;
-  color: var(--gold);
-  text-shadow: 0 0 20px rgba(245, 215, 142, 0.4);
+.front-mark {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
-.fortune-text {
-  font-size: 16px;
-  line-height: 1.55;
-  color: #efeafc;
+.hint {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+}
+
+/* --- 캐스팅보드 --- */
+.board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-align: left;
+}
+
+.board-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* 사진 자리 — JSON에 image가 붙으면 여기가 사진으로 */
+.board-photo {
+  aspect-ratio: 4 / 5;
+  background: linear-gradient(180deg, #232326 0%, #0e0e10 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: rgba(242, 237, 227, 0.42);
+  overflow: hidden;
+}
+
+/* 모델이 정사각으로 주기도 해서, 4:5 틀에 맞춰 잘라 넣는다 */
+.board-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 이름판 — 밑줄이 로얄블루 헤어라인 (악센트 ②) */
+.plate {
+  padding: 18px 18px 14px;
+  background: var(--ivory);
+  border-bottom: 2px solid var(--blue);
+}
+
+.plate-work {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+
+.plate-role {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
   word-break: keep-all;
 }
 
-.divider {
-  width: 60px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
-  margin: 4px 0;
+.plate-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--mute);
+  word-break: keep-all;
 }
 
-.lucky {
+/* 운세는 캡션 — 주인공이 아니다 */
+.caption {
+  padding: 18px 18px 4px;
+}
+
+.caption p {
+  margin: 0 0 8px;
   font-size: 14px;
-  color: #c8c3e6;
+  line-height: 1.7;
+  word-break: keep-all;
 }
 
-.lucky b {
-  display: block;
-  margin-top: 4px;
-  font-size: 18px;
-  color: #fff;
+.fields {
+  margin: 0;
+  padding: 8px 18px 18px;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 6px 12px;
+  border-top: 1px solid var(--hairline);
 }
 
-.benefactor {
+.fields dt {
+  font-family: var(--mono);
+  font-size: 10px;
   letter-spacing: 0.12em;
-  color: var(--gold);
-  text-shadow: 0 0 14px rgba(245, 215, 142, 0.35);
+  color: var(--mute);
+  padding-top: 3px;
 }
 
-.lucky-color-dot {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  vertical-align: middle;
-  margin-left: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
+.fields dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: keep-all;
 }
 
-/* --- Button --- */
+.board-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--mute);
+}
+
+/* --- 버튼 (무채색 — 파랑은 점으로만 쓴다) --- */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 26px;
+}
+
 .btn {
-  border: none;
-  border-radius: 999px;
-  padding: 15px 40px;
-  font-size: 16px;
-  font-weight: 700;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 12px 26px;
+  font-family: var(--body);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--ink);
-  background: linear-gradient(120deg, var(--gold), var(--gold-deep));
+  background: transparent;
   cursor: pointer;
-  box-shadow: 0 10px 26px rgba(201, 162, 75, 0.4);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(201, 162, 75, 0.55);
+  background: var(--ink);
+  color: var(--ivory);
 }
 
-.btn:active {
-  transform: translateY(0);
+.btn-ai {
+  background: var(--ink);
+  color: var(--ivory);
 }
 
-/* --- Supabase 연동 표시 --- */
-.name-input {
-  margin: 4px 0 18px;
-  padding: 9px 16px;
-  width: 210px;
-  border-radius: 999px;
-  border: 1px solid rgba(245, 215, 142, 0.35);
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
-  font-size: 14px;
-  text-align: center;
-  outline: none;
+.btn-ai:hover {
+  background: transparent;
+  color: var(--ink);
 }
 
-.name-input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+.btn-ai:disabled {
+  opacity: 0.4;
+  cursor: wait;
+  background: var(--ink);
+  color: var(--ivory);
 }
 
-.name-input:focus {
-  border-color: var(--gold);
-}
-
+/* --- 상태 표시 --- */
 .counter {
-  margin-top: 18px;
-  font-size: 14px;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.6);
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--mute);
 }
 
 .counter b {
-  color: var(--gold);
-  font-size: 16px;
+  color: var(--ink);
+  font-size: 12px;
   margin: 0 3px;
 }
 
 .db-error {
-  margin-top: 10px;
+  margin-top: 12px;
+  max-width: 360px;
   font-size: 12px;
-  color: #f08a76;
-  max-width: 340px;
-  text-align: center;
   line-height: 1.5;
-}
-
-/* --- AI 운세 (오후 실습 ②) --- */
-.btn-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.btn-ai {
-  background: linear-gradient(120deg, #a99bd4, #6f5fa8);
-  color: #fff;
-  box-shadow: 0 10px 26px rgba(111, 95, 168, 0.4);
-}
-
-.btn-ai:hover {
-  box-shadow: 0 14px 32px rgba(111, 95, 168, 0.55);
-}
-
-.btn-ai:disabled {
-  opacity: 0.6;
-  cursor: wait;
-  transform: none;
-}
-
-/* AI가 고른 배역 — 44px 등급 대신, 이름이 길어도 들어가게 */
-.role {
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--gold);
-  text-shadow: 0 0 16px rgba(245, 215, 142, 0.35);
-  word-break: keep-all;
-  margin-bottom: 14px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(245, 215, 142, 0.25);
-}
-
-.ai-badge {
-  margin-top: 14px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.fortune-text {
-  white-space: pre-line;
-}
-
-@keyframes floaty {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  color: #9b3226;
 }
