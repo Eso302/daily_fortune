@@ -52,6 +52,8 @@ export default function Home() {
   const [count, setCount] = useState(null); // 지금까지 몇 명이 뽑았나
   const [dbError, setDbError] = useState(null);
   const [name, setName] = useState(""); // 뽑는 사람 이름 (비우면 익명)
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
 
   const today = new Date().toLocaleDateString("ko-KR", {
     year: "numeric",
@@ -109,6 +111,37 @@ export default function Home() {
     record(r);
   };
 
+  // ── 오후 실습 ② — AI가 운세를 새로 만든다 ──
+  // 정해둔 문장 8개 중에서 고르는 게 아니라, 매번 새로 생성된다.
+  async function drawAI() {
+    setAiLoading(true);
+    setAiError(null);
+    setFlipped(false);
+    try {
+      const res = await fetch("/api/fortune", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      // AI가 "[대길] 오늘은..." 형태로 보내주므로 등급만 떼어낸다
+      const m = data.fortune.match(/^\[(.+?)\]\s*([\s\S]*)$/);
+      const r = {
+        fortune: { grade: m ? m[1] : "AI", text: m ? m[2] : data.fortune },
+        ai: true,
+      };
+      setResult(r);
+      setFlipped(true);
+      record(r); // 오전과 잇기 — AI 운세도 Supabase에 쌓인다 (강의안 19쪽)
+    } catch (e) {
+      setAiError(e.message);
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
   return (
     <main className="stage">
       <h1 className="title">오늘의 운세</h1>
@@ -133,34 +166,46 @@ export default function Home() {
               <>
                 <div className="grade">{result.fortune.grade}</div>
                 <p className="fortune-text">{result.fortune.text}</p>
-                <div className="divider" />
-                <div className="lucky">
-                  행운의 아이템
-                  <b>{result.item}</b>
-                </div>
-                <div className="lucky">
-                  행운의 색
-                  <b>
-                    {result.color.name}
-                    <span
-                      className="lucky-color-dot"
-                      style={{ background: result.color.hex }}
-                    />
-                  </b>
-                </div>
-                <div className="lucky">
-                  귀인의 초성
-                  <b className="benefactor">{result.benefactor}</b>
-                </div>
+                {!result.ai && (
+                  <>
+                    <div className="divider" />
+                    <div className="lucky">
+                      행운의 아이템
+                      <b>{result.item}</b>
+                    </div>
+                    <div className="lucky">
+                      행운의 색
+                      <b>
+                        {result.color.name}
+                        <span
+                          className="lucky-color-dot"
+                          style={{ background: result.color.hex }}
+                        />
+                      </b>
+                    </div>
+                    <div className="lucky">
+                      귀인의 초성
+                      <b className="benefactor">{result.benefactor}</b>
+                    </div>
+                  </>
+                )}
+                {result.ai && <div className="ai-badge">AI가 방금 만든 운세</div>}
               </>
             )}
           </div>
         </div>
       </div>
 
-      <button className="btn" onClick={draw}>
-        {flipped ? "다시 뽑기" : "운세 뽑기"}
-      </button>
+      <div className="btn-row">
+        <button className="btn" onClick={draw}>
+          {flipped ? "다시 뽑기" : "운세 뽑기"}
+        </button>
+        <button className="btn btn-ai" onClick={drawAI} disabled={aiLoading}>
+          {aiLoading ? "AI가 쓰는 중…" : "AI 운세 뽑기"}
+        </button>
+      </div>
+
+      {aiError && <p className="db-error">AI 오류 — {aiError}</p>}
 
       {count !== null && (
         <p className="counter">

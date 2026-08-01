@@ -229,6 +229,41 @@ body {
   line-height: 1.5;
 }
 
+/* --- AI 운세 (오후 실습 ②) --- */
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-ai {
+  background: linear-gradient(120deg, #a99bd4, #6f5fa8);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(111, 95, 168, 0.4);
+}
+
+.btn-ai:hover {
+  box-shadow: 0 14px 32px rgba(111, 95, 168, 0.55);
+}
+
+.btn-ai:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+.ai-badge {
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.fortune-text {
+  white-space: pre-line;
+}
+
 @keyframes floaty {
   0%,
   100% {
