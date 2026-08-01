@@ -253,6 +253,19 @@ body {
   transform: none;
 }
 
+/* AI가 고른 배역 — 44px 등급 대신, 이름이 길어도 들어가게 */
+.role {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--gold);
+  text-shadow: 0 0 16px rgba(245, 215, 142, 0.35);
+  word-break: keep-all;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(245, 215, 142, 0.25);
+}
+
 .ai-badge {
   margin-top: 14px;
   font-size: 11px;

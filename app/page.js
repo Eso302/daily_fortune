@@ -126,10 +126,10 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
-      // AI가 "[대길] 오늘은..." 형태로 보내주므로 등급만 떼어낸다
+      // AI가 "[위키드 · 엘파바]\n운세..." 형태로 보내주므로 배역명만 떼어낸다
       const m = data.fortune.match(/^\[(.+?)\]\s*([\s\S]*)$/);
       const r = {
-        fortune: { grade: m ? m[1] : "AI", text: m ? m[2] : data.fortune },
+        fortune: { grade: m ? m[1] : "오늘의 배역", text: m ? m[2] : data.fortune },
         ai: true,
       };
       setResult(r);
@@ -164,7 +164,9 @@ export default function Home() {
           <div className="face face-back">
             {result && (
               <>
-                <div className="grade">{result.fortune.grade}</div>
+                <div className={result.ai ? "role" : "grade"}>
+                  {result.fortune.grade}
+                </div>
                 <p className="fortune-text">{result.fortune.text}</p>
                 {!result.ai && (
                   <>
