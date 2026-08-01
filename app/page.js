@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./globals.css";
+import { saveFortune, countFortunes } from "../lib/supabase";
 
 const FORTUNES = [
   { grade: "대길", text: "오늘 내린 작은 결정이 뜻밖의 문을 엽니다. 망설이지 말고 첫발을 내딛으세요." },
@@ -48,6 +49,9 @@ function pick(arr) {
 export default function Home() {
   const [flipped, setFlipped] = useState(false);
   const [result, setResult] = useState(null);
+  const [count, setCount] = useState(null); // 지금까지 몇 명이 뽑았나
+  const [dbError, setDbError] = useState(null);
+  const [name, setName] = useState(""); // 뽑는 사람 이름 (비우면 익명)
 
   const today = new Date().toLocaleDateString("ko-KR", {
     year: "numeric",
@@ -56,34 +60,67 @@ export default function Home() {
     weekday: "long",
   });
 
+  // 접속하면 지난 기록을 세어 온다 (조회)
+  useEffect(() => {
+    countFortunes()
+      .then(setCount)
+      .catch((e) => setDbError(e.message));
+  }, []);
+
+  function newFortune() {
+    return {
+      fortune: pick(FORTUNES),
+      item: pick(LUCKY_ITEMS),
+      color: pick(LUCKY_COLORS),
+      benefactor: pickChoseong(),
+    };
+  }
+
+  // 뽑은 운세를 DB에 한 줄 남긴다 (저장)
+  // 날짜(created_at)는 Supabase가 알아서 찍는다 → 이름·운세만 보내면 됨
+  async function record(r) {
+    try {
+      await saveFortune({
+        name: name.trim() || "익명",
+        fortune: `[${r.fortune.grade}] ${r.fortune.text}`,
+      });
+      setCount((c) => (c === null ? null : c + 1));
+      setDbError(null);
+    } catch (e) {
+      setDbError(e.message); // 저장이 실패해도 운세는 그대로 보여준다
+    }
+  }
+
   const draw = () => {
     if (flipped) {
       // 다시 뽑기: 먼저 카드를 닫고, 새 운세로 다시 연다
       setFlipped(false);
       setTimeout(() => {
-        setResult({
-          fortune: pick(FORTUNES),
-          item: pick(LUCKY_ITEMS),
-          color: pick(LUCKY_COLORS),
-          benefactor: pickChoseong(),
-        });
+        const r = newFortune();
+        setResult(r);
         setFlipped(true);
+        record(r);
       }, 500);
       return;
     }
-    setResult({
-      fortune: pick(FORTUNES),
-      item: pick(LUCKY_ITEMS),
-      color: pick(LUCKY_COLORS),
-      benefactor: pickChoseong(),
-    });
+    const r = newFortune();
+    setResult(r);
     setFlipped(true);
+    record(r);
   };
 
   return (
     <main className="stage">
       <h1 className="title">오늘의 운세</h1>
       <p className="date">{today}</p>
+
+      <input
+        className="name-input"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="이름 (비워두면 익명)"
+        maxLength={20}
+      />
 
       <div className="card-wrap">
         <div className={`card ${flipped ? "flipped" : ""}`} onClick={draw}>
@@ -124,6 +161,14 @@ export default function Home() {
       <button className="btn" onClick={draw}>
         {flipped ? "다시 뽑기" : "운세 뽑기"}
       </button>
+
+      {count !== null && (
+        <p className="counter">
+          지금까지 <b>{count}</b>명이 뽑았어요
+        </p>
+      )}
+
+      {dbError && <p className="db-error">DB 연동 오류 — {dbError}</p>}
     </main>
   );
 }
